@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>账单还款提示</title>
+<meta name="theme-color" content="#1b2a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="还款提示">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2a4a;--sub:#6b7690;--line:#e6eaf2;
+--brand:#2f6bff;--brand2:#1b2a4a;--ok:#18a058;--warn:#e8890c;--bad:#d93a3a;--radius:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+background:var(--bg);color:var(--ink);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(150deg,#16233f,#2f4b8f);color:#fff;
+padding:calc(18px + env(safe-area-inset-top)) 20px 22px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}
+header p{margin:6px 0 0;font-size:13px;opacity:.75}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.monthbar button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.35);
+background:rgba(255,255,255,.12);color:#fff;font-size:18px}
+#monthLabel{font-size:19px;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:-14px 16px 0}
+.stat{background:var(--card);border-radius:var(--radius);padding:12px 10px;text-align:center;
+box-shadow:0 4px 16px rgba(27,42,74,.08)}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:12px;color:var(--sub)}
+.stat.unpaid b{color:var(--bad)} .stat.soon b{color:var(--warn)} .stat.paid b{color:var(--ok)}
+main{padding:16px}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.filters button{flex:1;padding:9px 0;border-radius:999px;border:1px solid var(--line);
+background:#fff;font-size:14px;color:var(--sub)}
+.filters button.on{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.bill{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;
+display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(27,42,74,.05)}
+.bill .check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #c6cede;
+background:#fff;font-size:16px;color:#fff;line-height:1}
+.bill.done .check{background:var(--ok);border-color:var(--ok)}
+.bill .info{flex:1;min-width:0}
+.bill .name{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill.done .name{color:var(--sub);text-decoration:line-through}
+.bill .meta{font-size:13px;color:var(--sub);margin-top:3px}
+.bill .amt{font-size:17px;font-weight:700;text-align:right}
+.bill.done .amt{color:var(--sub)}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.tag.over{background:#fdecec;color:var(--bad)} .tag.soon{background:#fdf1e0;color:var(--warn)}
+.tag.today{background:#fdecec;color:var(--bad)} .tag.ok{background:#e6f6ee;color:var(--ok)}
+.empty{text-align:center;color:var(--sub);padding:48px 20px;font-size:14px;line-height:1.7}
+.tools{display:flex;gap:8px;margin-top:14px}
+.tools button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--line);
+background:#fff;font-size:13px;color:var(--ink)}
+.note{font-size:12px;color:var(--sub);line-height:1.7;margin-top:14px}
+#addBtn{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));
+padding:16px;border:none;border-radius:16px;background:var(--brand);color:#fff;
+font-size:17px;font-weight:700;box-shadow:0 8px 24px rgba(47,107,255,.4)}
+.sheet{position:fixed;inset:0;background:rgba(20,28,48,.45);display:none;align-items:flex-end;z-index:10}
+.sheet.open{display:flex}
+.panel{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.panel h2{margin:0 0 14px;font-size:18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+.field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+font-size:16px;background:#fbfcfe;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px}
+.row{display:flex;gap:10px;margin-top:16px}
+.row button{flex:1;padding:14px;border-radius:14px;border:none;font-size:16px;font-weight:600}
+#saveBtn{background:var(--brand);color:#fff}
+#cancelBtn{background:#eef1f7;color:var(--ink)}
+#delBtn{background:#fdecec;color:var(--bad);display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>💳 账单还款提示</h1>
+<p>每月填好账单，还了就打勾完成</p>
+<div class="monthbar">
+<button id="prevM" aria-label="上个月">‹</button>
+<div id="monthLabel"></div>
+<button id="nextM" aria-label="下个月">›</button>
+</div>
+</header>
+<section class="stats">
+<div class="stat unpaid"><b id="stUnpaid">¥0</b><span>待还金额</span></div>
+<div class="stat soon"><b id="stSoon">0 笔</b><span>7天内到期</span></div>
+<div class="stat paid"><b id="stPaid">¥0</b><span>已还金额</span></div>
+</section>
+<main>
+<div class="filters">
+<button data-f="all" class="on">全部</button>
+<button data-f="unpaid">待还</button>
+<button data-f="paid">已还</button>
+</div>
+<div id="list"></div>
+<div class="tools">
+<button id="copyPrev">复制上月账单</button>
+<button id="exportBtn">导出备份</button>
+<button id="importBtn">导入备份</button>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<p class="note">提示：数据只保存在这台手机里，不上传任何服务器。换手机或清理浏览器数据前，请先「导出备份」。点账单左侧圆圈即可标记已还/未还，点账单本身可修改或删除。</p>
+</main>
+<button id="addBtn">＋ 添加本月账单</button>
+<div class="sheet" id="sheet">
+<div class="panel">
+<h2 id="sheetTitle">添加账单</h2>
+<div class="field"><label>品类（如：信用卡、花呗、房贷）</label>
+<input id="fName" type="text" placeholder="例如：招商银行信用卡" maxlength="30">
+<div class="chips" id="chips"></div></div>
+<div class="field"><label>还款金额（元）</label>
+<input id="fAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="例如：3500"></div>
+<div class="field"><label>最迟还款日期（几号前还）</label>
+<input id="fDate" type="date"></div>
+<div class="row">
+<button id="cancelBtn">取消</button>
+<button id="delBtn">删除</button>
+<button id="saveBtn">保存</button>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+var KEY="bill-reminder-v1";
+var bills=[];
+try{bills=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){bills=[]}
+var now=new Date();
+var viewY=now.getFullYear(),viewM=now.getMonth();
+var filter="all",editingId=null;
+var CATS=["信用卡","花呗","借呗","白条","房贷","车贷","水电费","物业费","网费","话费","保险","其他"];
+function $(id){return document.getElementById(id)}
+function save(){localStorage.setItem(KEY,JSON.stringify(bills));updateBadge()}
+function pad(n){return (n<10?"0":"")+n}
+function fmt(n){return "¥"+Number(n||0).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function daysLeft(dateStr){
+ var p=dateStr.split("-"),due=new Date(+p[0],+p[1]-1,+p[2]);
+ var t=new Date();t.setHours(0,0,0,0);
+ return Math.round((due-t)/86400000);
+}
+function monthBills(y,m){
+ var prefix=y+"-"+pad(m+1);
+ return bills.filter(function(b){return b.date.indexOf(prefix)===0})
+  .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.paid-b.paid)});
+}
+function statusTag(b){
+ if(b.paid)return '<span class="tag ok">已完成</span>';
+ var d=daysLeft(b.date);
+ if(d<0)return '<span class="tag over">已逾期 '+(-d)+' 天</span>';
+ if(d===0)return '<span class="tag today">今天到期</span>';
+ if(d<=7)return '<span class="tag soon">还剩 '+d+' 天</span>';
+ return "";
+}
+function render(){
+ $("monthLabel").textContent=viewY+" 年 "+(viewM+1)+" 月";
+ var list=monthBills(viewY,viewM);
+ var unpaid=0,paid=0,soon=0;
+ list.forEach(function(b){
+  if(b.paid)paid+=+b.amount;else{unpaid+=+b.amount;if(daysLeft(b.date)<=7)soon++}
+ });
+ $("stUnpaid").textContent=fmt(unpaid);
+ $("stPaid").textContent=fmt(paid);
+ $("stSoon").textContent=soon+" 笔";
+ var shown=list.filter(function(b){
+  return filter==="all"||(filter==="paid")===!!b.paid;
+ });
+ var box=$("list");box.innerHTML="";
+ if(!shown.length){
+  box.innerHTML='<div class="empty">这个月还没有'+(filter==="all"?"账单":"符合条件的账单")+
+   '<br>点下方按钮添加，或「复制上月账单」快速生成。</div>';
+  return;
+ }
+ shown.forEach(function(b){
+  var el=document.createElement("div");
+  el.className="bill"+(b.paid?" done":"");
+  var d=b.date.split("-");
+  el.innerHTML='<button class="check" aria-label="标记已还">'+(b.paid?"✓":"")+"</button>"+
+   '<div class="info"><div class="name"></div>'+
+   '<div class="meta">'+(+d[1])+"月"+(+d[2])+"日前还"+statusTag(b)+"</div></div>"+
+   '<div class="amt">'+fmt(b.amount)+"</div>";
+  el.querySelector(".name").textContent=b.name;
+  el.querySelector(".check").addEventListener("click",function(ev){
+   ev.stopPropagation();b.paid=!b.paid;save();render();
+  });
+  el.addEventListener("click",function(){openSheet(b)});
+  box.appendChild(el);
+ });
+}
+function updateBadge(){
+ if(!("setAppBadge" in navigator))return;
+ var n=bills.filter(function(b){return !b.paid&&daysLeft(b.date)<=7}).length;
+ if(n>0)navigator.setAppBadge(n).catch(function(){});
+ else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});
+}
+</script>
+<script>
+"use strict";
+function openSheet(b){
+ editingId=b?b.id:null;
+ $("sheetTitle").textContent=b?"修改账单":"添加账单";
+ $("fName").value=b?b.name:"";
+ $("fAmt").value=b?b.amount:"";
+ $("fDate").value=b?b.date:(viewY+"-"+pad(viewM+1)+"-"+pad(Math.min(now.getDate(),28)));
+ $("delBtn").style.display=b?"block":"none";
+ $("sheet").classList.add("open");
+}
+function closeSheet(){$("sheet").classList.remove("open");editingId=null}
+CATS.forEach(function(c){
+ var btn=document.createElement("button");btn.type="button";btn.textContent=c;
+ btn.addEventListener("click",function(){$("fName").value=c;$("fAmt").focus()});
+ $("chips").appendChild(btn);
+});
+$("addBtn").addEventListener("click",function(){openSheet(null)});
+$("cancelBtn").addEventListener("click",closeSheet);
+$("sheet").addEventListener("click",function(e){if(e.target===this)closeSheet()});
+$("saveBtn").addEventListener("click",function(){
+ var name=$("fName").value.trim(),amt=parseFloat($("fAmt").value),date=$("fDate").value;
+ if(!name){alert("请填写品类");return}
+ if(!(amt>0)){alert("请填写还款金额");return}
+ if(!date){alert("请选择还款日期");return}
+ if(editingId){
+  bills.forEach(function(b){if(b.id===editingId){b.name=name;b.amount=amt;b.date=date}});
+ }else{
+  bills.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),
+   name:name,amount:amt,date:date,paid:false});
+ }
+ var p=date.split("-");viewY=+p[0];viewM=+p[1]-1;
+ save();closeSheet();render();
+});
+$("delBtn").addEventListener("click",function(){
+ if(!confirm("确定删除这笔账单？"))return;
+ bills=bills.filter(function(b){return b.id!==editingId});
+ save();closeSheet();render();
+});
+$("prevM").addEventListener("click",function(){
+ viewM--;if(viewM<0){viewM=11;viewY--}render();
+});
+$("nextM").addEventListener("click",function(){
+ viewM++;if(viewM>11){viewM=0;viewY++}render();
+});
+document.querySelectorAll(".filters button").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  document.querySelectorAll(".filters button").forEach(function(x){x.classList.remove("on")});
+  btn.classList.add("on");filter=btn.dataset.f;render();
+ });
+});
+$("copyPrev").addEventListener("click",function(){
+ var py=viewY,pm=viewM-1;if(pm<0){pm=11;py--}
+ var prev=monthBills(py,pm);
+ if(!prev.length){alert("上个月没有账单可复制");return}
+ var existing={};
+ monthBills(viewY,viewM).forEach(function(b){existing[b.name+"|"+b.date.slice(8)]=1});
+ var added=0,lastDay=new Date(viewY,viewM+1,0).getDate();
+ prev.forEach(function(b){
+  var day=Math.min(+b.date.slice(8),lastDay);
+  if(existing[b.name+"|"+pad(day)])return;
+  bills.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7)+added,
+   name:b.name,amount:b.amount,
+   date:viewY+"-"+pad(viewM+1)+"-"+pad(day),paid:false});
+  added++;
+ });
+ save();render();
+ alert(added?("已复制 "+added+" 笔到本月，金额请按本月账单核对修改。"):"本月已有相同账单，未重复复制。");
+});
+$("exportBtn").addEventListener("click",function(){
+ var blob=new Blob([JSON.stringify(bills,null,2)],{type:"application/json"});
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="账单备份-"+todayStr()+".json";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+$("importBtn").addEventListener("click",function(){$("importFile").click()});
+$("importFile").addEventListener("change",function(){
+ var f=this.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var data=JSON.parse(r.result);
+   if(!Array.isArray(data))throw new Error("bad");
+   if(!confirm("导入将覆盖现有全部账单，确定继续？"))return;
+   bills=data.filter(function(b){return b&&b.name&&b.date});
+   save();render();alert("导入完成，共 "+bills.length+" 笔。");
+  }catch(e){alert("文件格式不对，请选择之前导出的备份文件。")}
+ };
+ r.readAsText(f);this.value="";
+});
+render();updateBadge();
+if("serviceWorker" in navigator){
+ window.addEventListener("load",function(){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+ });
+}
+</script>
+</body>
+</html>
