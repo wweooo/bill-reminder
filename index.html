@@ -74,6 +74,49 @@ font-size:16px;background:#fbfcfe;color:var(--ink)}
 #saveBtn{background:var(--brand);color:#fff}
 #cancelBtn{background:#eef1f7;color:var(--ink)}
 #delBtn{background:#fdecec;color:var(--bad);display:none}
+/* Responsive layout: phone keeps the original single-column app layout;
+   tablet and PC get a centered, wider layout instead of stretching. */
+@media (min-width:640px){
+ body{padding-bottom:110px}
+ header,main{width:min(760px,calc(100% - 40px));margin-left:auto;margin-right:auto}
+ header{margin-top:24px;border-radius:28px;padding:28px 32px 34px}
+ header h1{font-size:28px} header p{font-size:15px}
+ #monthLabel{font-size:22px}
+ .stats{width:min(700px,calc(100% - 72px));margin:-18px auto 0;gap:14px}
+ .stat{padding:18px 14px}.stat b{font-size:22px}.stat span{font-size:13px}
+ main{padding:22px 0 8px}
+ .filters{max-width:480px}.filters button{padding:11px 0;font-size:15px}
+ #list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+ .bill{margin-bottom:0;padding:17px 18px;min-height:86px}
+ .bill .name{font-size:17px}.bill .amt{font-size:19px}
+ .empty{grid-column:1/-1}
+ .tools{max-width:640px}.tools button{padding:13px 0;font-size:14px}
+ #addBtn{left:auto;right:max(24px,calc((100% - 760px)/2));width:300px}
+ .sheet{align-items:center;justify-content:center;padding:24px}
+ .panel{width:min(560px,100%);border-radius:24px;padding:26px}
+}
+@media (min-width:1024px){
+ header,main{width:min(1120px,calc(100% - 64px))}
+ header{margin-top:32px;padding:34px 42px 42px}
+ header h1{font-size:34px}
+ .stats{width:min(1040px,calc(100% - 112px));gap:18px}
+ .stat{padding:22px 18px}.stat b{font-size:27px}
+ main{padding-top:26px}
+ #list{grid-template-columns:repeat(3,1fr);gap:14px}
+ .bill{min-height:96px}
+ .bill:hover{box-shadow:0 6px 20px rgba(27,42,74,.10)}
+ button{cursor:pointer}
+ #addBtn{right:max(32px,calc((100% - 1120px)/2));width:340px}
+ .note{max-width:760px}
+}
+@media (min-width:640px) and (max-width:1023px){
+ #list{grid-template-columns:1fr 1fr}
+}
+@media (max-width:380px){
+ .stats{gap:7px;margin-left:10px;margin-right:10px}
+ .stat b{font-size:15px}.bill{padding:13px 12px;gap:9px}
+ .bill .amt{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -104,7 +147,7 @@ font-size:16px;background:#fbfcfe;color:var(--ink)}
 <button id="importBtn">导入备份</button>
 </div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
-<p class="note">提示：数据只保存在这台手机里，不上传任何服务器。换手机或清理浏览器数据前，请先「导出备份」。点账单左侧圆圈即可标记已还/未还，点账单本身可修改或删除。</p>
+<p class="note">提示：数据只保存在这台设备里，不上传任何服务器。换手机或清理浏览器数据前，请先「导出备份」。点账单左侧圆圈即可标记已还/未还，点账单本身可修改或删除。</p>
 </main>
 <button id="addBtn">＋ 添加本月账单</button>
 <div class="sheet" id="sheet">
