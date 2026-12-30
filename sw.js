@@ -1,4 +1,4 @@
-var CACHE = "bill-reminder-v2-responsive";
+var CACHE = "bill-reminder-v3-templates";
 var ASSETS = [
   "./",
   "./index.html",
